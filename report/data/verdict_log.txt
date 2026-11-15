@@ -1,0 +1,17 @@
+                          0         1
+parameter             Длина    Ширина
+n                       324       324
+bias               0.067965  0.041213
+sd_diff            0.168556  0.159419
+mae                0.136971  0.120948
+loa_low           -0.262405 -0.271248
+loa_high           0.398335  0.353675
+loa_width           0.66074  0.624924
+share_within_tol   0.475309  0.506173
+between_sd         0.514894  0.206661
+mae_over_sd        0.266019   0.58525
+pairwise_all       0.912037  0.789847
+pairwise_n            50999     48931
+pairwise_gt_0_2    0.965039  0.892824
+quartile_accuracy  0.759259  0.484568
+quartile_kappa     0.679012  0.312757

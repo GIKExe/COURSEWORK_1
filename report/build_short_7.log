@@ -1,0 +1,152 @@
+pdflatex: security risk: running with elevated privileges
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex.fmt)
+ restricted \write18 enabled.
+entering extended mode
+(short_report.tex
+LaTeX2e <2025-11-01>
+L3 programming layer <2025-12-24>
+(C:\Program Files\MiKTeX\tex/latex/base\article.cls
+Document Class: article 2025/01/22 v1.4n Standard LaTeX document class
+(C:\Program Files\MiKTeX\tex/latex/base\size12.clo))
+(C:\Program Files\MiKTeX\tex/latex/base\fontenc.sty
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/cyrillic\t2aenc.def
+(C:\Program Files\MiKTeX\tex/latex/base\t2aenc.dfu))
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/cyrillic\t2acmr.fd))
+(C:\Program Files\MiKTeX\tex/latex/base\inputenc.sty)
+(C:\Program Files\MiKTeX\tex/generic/babel\babel.sty
+(C:\Program Files\MiKTeX\tex/generic/babel\txtbabel.def)
+*************************************
+* Local config file bblopts.cfg used
+*
+(C:\Program Files\MiKTeX\tex/latex/arabi\bblopts.cfg)
+(C:\Program Files\MiKTeX\tex/generic/babel/locale/ru\babel-russian.tex)
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/babel-russian\russianb.ldf))
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/psnfss\mathptmx.sty)
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/tempora\tempora.sty
+(C:\Program Files\MiKTeX\tex/latex/base\fontenc.sty
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/cyrillic\ot2enc.def
+(C:\Program Files\MiKTeX\tex/latex/base\ot2enc.dfu))
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/cyrillic\t2cenc.def
+(C:\Program Files\MiKTeX\tex/latex/base\t2cenc.dfu))
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/cyrillic\t2benc.def
+(C:\Program Files\MiKTeX\tex/latex/base\t2benc.dfu))
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/greek-fontenc\lgrenc.def
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/greek-inputenc\lgrenc.dfu)
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/greek-fontenc\greek-fontenc.d
+ef)) (C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/psnfss\t1ptm.fd))
+(C:\Program Files\MiKTeX\tex/latex/base\textcomp.sty)
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/fontaxes\fontaxes.sty
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/figureversions\figureversions
+.sty)) (C:\Program Files\MiKTeX\tex/latex/xkeyval\xkeyval.sty
+(C:\Program Files\MiKTeX\tex/generic/xkeyval\xkeyval.tex
+(C:\Program Files\MiKTeX\tex/generic/xkeyval\xkvutils.tex
+(C:\Program Files\MiKTeX\tex/generic/xkeyval\keyval.tex)))))
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/geometry\geometry.sty
+(C:\Program Files\MiKTeX\tex/generic/iftex\ifvtex.sty
+(C:\Program Files\MiKTeX\tex/generic/iftex\iftex.sty))
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/geometry\geometry.cfg))
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/setspace\setspace.sty)
+(C:\Program Files\MiKTeX\tex/latex/graphics\graphicx.sty
+(C:\Program Files\MiKTeX\tex/latex/graphics\graphics.sty
+(C:\Program Files\MiKTeX\tex/latex/graphics\trig.sty)
+(C:\Program Files\MiKTeX\tex/latex/graphics-cfg\graphics.cfg)
+(C:\Program Files\MiKTeX\tex/latex/graphics-def\pdftex.def)))
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/float\float.sty)
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/booktabs\booktabs.sty)
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/adjustbox\adjustbox.sty
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/adjustbox\adjcalc.sty)
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/adjustbox\trimclip.sty
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/collectbox\collectbox.sty)
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/adjustbox\tc-pdftex.def))
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/ifoddpage\ifoddpage.sty)
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/varwidth\varwidth.sty)
+==> First Aid for varwidth.sty applied!
+) (C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/caption\caption.sty
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/caption\caption3.sty))
+(C:\Program Files\MiKTeX\tex/latex/tools\indentfirst.sty)
+(C:\Program Files\MiKTeX\tex/latex/amsmath\amsmath.sty
+For additional information on amsmath, use the `?' option.
+(C:\Program Files\MiKTeX\tex/latex/amsmath\amstext.sty
+(C:\Program Files\MiKTeX\tex/latex/amsmath\amsgen.sty))
+(C:\Program Files\MiKTeX\tex/latex/amsmath\amsbsy.sty)
+(C:\Program Files\MiKTeX\tex/latex/amsmath\amsopn.sty))
+(C:\Program Files\MiKTeX\tex/latex/hyperref\hyperref.sty
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/kvsetkeys\kvsetkeys.sty)
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/generic/kvdefinekeys\kvdefinekeys.s
+ty) (C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/generic/pdfescape\pdfescape.sty
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/generic/ltxcmds\ltxcmds.sty)
+(C:\Program Files\MiKTeX\tex/generic/pdftexcmds\pdftexcmds.sty
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/generic/infwarerr\infwarerr.sty)))
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/hycolor\hycolor.sty)
+(C:\Program Files\MiKTeX\tex/latex/hyperref\nameref.sty
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/refcount\refcount.sty)
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/generic/gettitlestring\gettitlestri
+ng.sty
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/kvoptions\kvoptions.sty)))
+(C:\Program Files\MiKTeX\tex/latex/etoolbox\etoolbox.sty)
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/generic/stringenc\stringenc.sty)
+(C:\Program Files\MiKTeX\tex/latex/hyperref\pd1enc.def)
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/generic/intcalc\intcalc.sty)
+(C:\Program Files\MiKTeX\tex/latex/hyperref\puenc.def
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/greek-fontenc\puenc-greek.def
+
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/greek-fontenc\greek-fontenc.d
+ef))) (C:\Program Files\MiKTeX\tex/latex/url\url.sty)
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/generic/bitset\bitset.sty
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/generic/bigintcalc\bigintcalc.sty))
+) (C:\Program Files\MiKTeX\tex/latex/hyperref\hpdftex.def
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/rerunfilecheck\rerunfilecheck
+.sty
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/generic/uniquecounter\uniquecounter
+.sty))) (tables/tex_numbers.tex) (tables/tex_numbers2.tex)
+(tables/tex_manual_numbers.tex) (tables/tex_repeat_numbers.tex)
+(tables/tex_focus_numbers.tex) (tables/tex_aug_numbers.tex)
+(tables/tex_verdict_numbers.tex)
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/tempora\t1tempora-tlf.fd)
+(C:\Program Files\MiKTeX\tex/latex/l3backend\l3backend-pdftex.def)
+(short_report.aux
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/tempora\t2atempora-tlf.fd))
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/cyrillic\ot2cmr.fd)
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/cyrillic\t2ccmr.fd)
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/cyrillic\t2bcmr.fd)
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/cbfonts-fd\lgrcmr.fd)
+*geometry* driver: auto-detecting
+*geometry* detected driver: pdftex
+(C:\Program Files\MiKTeX\tex/context/base/mkii\supp-pdf.mkii
+[Loading MPS to PDF converter (version 2006.09.02).]
+) (C:\Program Files\MiKTeX\tex/latex/epstopdf-pkg\epstopdf-base.sty
+(C:\Program Files\MiKTeX\tex/latex/00miktex\epstopdf-sys.cfg))
+(short_report.out) (short_report.out)
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/psnfss\ot1ztmcm.fd)
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/psnfss\omlztmcm.fd)
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/psnfss\omsztmcm.fd)
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/psnfss\omxztmcm.fd)
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/psnfss\ot1ptm.fd)
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/cyrillic\t2acmtt.fd) [1{C:/Us
+ers/GIKExe/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}{C:/Users/GIKExe/Ap
+pData/Roaming/MiKTeX/fonts/enc/dvips/tempora/t2a-tempora.enc}{C:/Program Files/
+MiKTeX/fonts/enc/dvips/base/8r.enc}] [2] (tables/tab_agreement.tex) [3 <./figur
+es/fig_agreement.png>]
+(C:\Users\GIKExe\AppData\Roaming\MiKTeX\tex/latex/tempora\ts1tempora-tlf.fd)
+[4{C:/Users/GIKExe/AppData/Roaming/MiKTeX/fonts/enc/dvips/tempora/tmp_ac5xuc.en
+c} <./figures/fig_aug_error_hist.png>]
+
+Package caption Warning: The option `hypcap=true' will be ignored for this
+(caption)                particular \caption on input line 259.
+See the caption package documentation for explanation.
+
+(tables/tab_verdict_short.tex) [5] [6] (short_report.aux)
+
+LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
+
+ ) <C:\Users\GIKExe\AppData\Local\MiKTeX\fonts/pk/ljfour/lh/lh-t2a/dpi600\latt1
+200.pk><C:/Users/GIKExe/AppData/Roaming/MiKTeX/fonts/type1/public/tempora/Tempo
+ra-Bold.pfb><C:/Users/GIKExe/AppData/Roaming/MiKTeX/fonts/type1/public/tempora/
+Tempora-Regular.pfb><C:/Program Files/MiKTeX/fonts/type1/public/amsfonts/cm/cmm
+i10.pfb><C:/Program Files/MiKTeX/fonts/type1/public/amsfonts/cm/cmr10.pfb><C:/P
+rogram Files/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/Program Files
+/MiKTeX/fonts/type1/urw/symbol/usyr.pfb><C:/Program Files/MiKTeX/fonts/type1/ur
+w/times/utmr8a.pfb><C:/Program Files/MiKTeX/fonts/type1/urw/times/utmri8a.pfb>
+Output written on short_report.pdf (6 pages, 349188 bytes).
+Transcript written on short_report.log.
+pdflatex: major issue: So far, no MiKTeX administrator has checked for updates.
