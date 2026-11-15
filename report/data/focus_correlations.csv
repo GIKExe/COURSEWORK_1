@@ -1,9 +1,0 @@
-﻿pair,spearman,p,n_photos
-photo sharpness vs length MAE,0.6904761904761906,0.057990318164572716,8
-photo sharpness vs width MAE,-0.1666666666666667,0.693238811728395,8
-mean edge width vs length MAE,-0.6190476190476191,0.10173303745426478,8
-focused share vs length MAE,0.6904761904761906,0.057990318164572716,8
-blurry share vs length MAE,-0.7483357769119656,0.032705171654771,8
-focused vs non-focused |dL| (Mann-Whitney),915080.0,4.614580315966232e-05,2592
-status groups |dL| (Kruskal-Wallis),21.68987711583577,1.9503072164274955e-05,2592
-status groups |dL| within photo (Kruskal-Wallis),23.30260599186737,8.707698870883126e-06,2592

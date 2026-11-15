@@ -1,4 +1,0 @@
-run=base
-out_dir=out\base
-rows=2600
-sha256_16=3d81bf888e93f992

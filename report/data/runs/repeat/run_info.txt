@@ -1,4 +1,0 @@
-run=repeat
-out_dir=out\repeat
-rows=325
-sha256_16=b62e4f935f9eeacc

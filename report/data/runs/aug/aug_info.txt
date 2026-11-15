@@ -1,5 +1,0 @@
-n_aug=11
-seed=42
-elapsed_s=282.0
-images=31200
-rows=31200

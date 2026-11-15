@@ -1,5 +1,0 @@
-run=aug
-source=out/aug_parts/<photo>/seeds.csv (8 processes)
-rows=30149
-sha256_16=7660565231a941c6
-parts=1_1, 1_2, 1_3, 2_1, 2_1p, 2_2, 2_2p, 2_3p
