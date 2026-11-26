@@ -2,8 +2,29 @@
 .venv
 .vscode
 
+example
 __pycache__
 *.pyc
 *out*
 
 *debug*.*
+
+# LaTeX intermediate files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.synctex.gz
+*.xdy
+*.bcf
+*.run.xml
+*.nav
+*.snm
+*.ilg
+*.ind
