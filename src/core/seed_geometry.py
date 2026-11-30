@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import math
-from typing import Any, Iterable
+from typing import Any, Callable, Iterable
 
 import cv2
 import numpy as np
@@ -675,7 +675,14 @@ def groove_score(
     image_bgr: np.ndarray,
     contour: np.ndarray | None,
     angle_hint: float | None = None,
+    stage_cb: Callable[[str, np.ndarray], None] | None = None,
 ) -> float | None:
+    """Score the longitudinal groove of one seed.
+
+    When *stage_cb* is given, every intermediate image of the groove search is
+    reported as ``(name, image)``: the seed crop, its gray version, the mask,
+    the crop rotated along the seed axis and the final groove visualisation.
+    """
     if image_bgr is None or contour is None:
         return None
     pts = np.asarray(contour, dtype=np.int32).reshape(-1, 2)
@@ -691,9 +698,15 @@ def groove_score(
     if x1 - x0 < 8 or y1 - y0 < 8:
         return None
 
-    gray = to_gray(image_bgr[y0:y1, x0:x1])
+    crop = image_bgr[y0:y1, x0:x1]
+    if stage_cb is not None:
+        stage_cb("01_crop", crop)
+    gray = to_gray(crop)
     if gray is None:
         return None
+    if stage_cb is not None:
+        stage_cb("02_gray", gray)
+        stage_cb("03_mask", mask)
     if cv2.countNonZero(mask) < 100:
         return None
 
@@ -705,11 +718,15 @@ def groove_score(
     if rotated is None:
         return None
     gray_r, mask_r = rotated
+    if stage_cb is not None:
+        stage_cb("04_rotated_gray", gray_r)
+        stage_cb("05_rotated_mask", mask_r)
 
     cols = np.where(mask_r.any(axis=0))[0]
     if len(cols) < 8:
         return None
     contrasts: list[float] = []
+    min_points: list[tuple[int, int]] | None = [] if stage_cb is not None else None
     for xc in cols:
         ys = np.where(mask_r[:, xc] > 0)[0]
         if len(ys) < 8:
@@ -723,7 +740,8 @@ def groove_score(
         if int(sel.sum()) < 6:
             continue
         uu = u[sel]
-        prof = gray_r[ys[sel], xc].astype(np.float64)
+        ys_sel = ys[sel]
+        prof = gray_r[ys_sel, xc].astype(np.float64)
         order = np.argsort(uu)
         uu, prof = uu[order], prof[order]
         if len(prof) >= 5:  # лёгкое сглаживание шума резкости
@@ -736,9 +754,23 @@ def groove_score(
             continue
         i_min = int(np.argmin(np.where(inner, prof, np.inf)))
         contrasts.append(float(prof[outer].mean()) - float(prof[i_min]))
+        if min_points is not None:
+            min_points.append((int(xc), int(ys_sel[order][i_min])))
     if len(contrasts) < 8:
         return None
-    return float(np.percentile(np.asarray(contrasts, dtype=np.float64), 60))
+    score = float(np.percentile(np.asarray(contrasts, dtype=np.float64), 60))
+    if stage_cb is not None:
+        vis = cv2.cvtColor(gray_r, cv2.COLOR_GRAY2BGR)
+        cnts, _ = cv2.findContours(mask_r, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        cv2.drawContours(vis, cnts, -1, (0, 255, 0), 1, cv2.LINE_AA)
+        for px, py in min_points or []:
+            cv2.circle(vis, (px, py), 1, (0, 0, 255), -1)
+        cv2.putText(
+            vis, f"score={score:.2f}", (4, 14),
+            cv2.FONT_HERSHEY_SIMPLEX, 0.45, (0, 255, 255), 1, cv2.LINE_AA,
+        )
+        stage_cb("06_analysis", vis)
+    return score
 
 
 def groove_presence(

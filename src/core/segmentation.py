@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import warnings
-from typing import Any
+from typing import Any, Callable
 
 import cv2
 import numpy as np
@@ -12,17 +12,40 @@ from core.models import ProcessResult, SeedItem, SeedStatus, STATUS_COLORS
 from core.params import ensure_odd
 from core.seed_geometry import SHAPE_CYLINDRICAL, compute_seed_metrics
 
+StageCallback = Callable[[str, np.ndarray], None]
+
+
+def _emit(stage_cb: StageCallback | None, name: str, image: np.ndarray) -> None:
+    """Send an intermediate image to an optional stage recorder."""
+    if stage_cb is None:
+        return
+    try:
+        stage_cb(name, image)
+    except Exception:
+        pass
+
 
 def otsu_binarize(image: np.ndarray) -> np.ndarray:
     _, mask = cv2.threshold(image, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
     return mask
 
 
-def make_mask(gray: np.ndarray, params: dict[str, Any]) -> np.ndarray:
-    """Create a binary seed mask using Otsu thresholding + morphology."""
+def make_mask(
+    gray: np.ndarray,
+    params: dict[str, Any],
+    *,
+    stage_cb: StageCallback | None = None,
+) -> np.ndarray:
+    """Create a binary seed mask using Otsu thresholding + morphology.
+
+    When *stage_cb* is given, every intermediate image of the mask creation is
+    reported as ``(name, image)`` so it can be saved for debugging.
+    """
     k = ensure_odd(params["blur_kernel"], 1)
     blurred = cv2.GaussianBlur(gray, (k, k), 0)
+    _emit(stage_cb, "blurred", blurred)
     mask = otsu_binarize(blurred)
+    _emit(stage_cb, "otsu", mask)
 
     white_count = int(np.count_nonzero(mask))
     if 0 < white_count < mask.size:
@@ -31,15 +54,18 @@ def make_mask(gray: np.ndarray, params: dict[str, Any]) -> np.ndarray:
             mask = cv2.bitwise_not(mask)
     elif white_count == mask.size:
         mask = np.zeros_like(mask)
+    _emit(stage_cb, "mask_polarity", mask)
 
     close_k = max(1, int(params["close_kernel"]))
     open_k = max(1, int(params["open_kernel"]))
     if close_k > 1:
         kern = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (close_k, close_k))
         mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kern)
+        _emit(stage_cb, "mask_closed", mask)
     if open_k > 1:
         kern = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (open_k, open_k))
         mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kern)
+        _emit(stage_cb, "mask_opened", mask)
     return mask
 
 

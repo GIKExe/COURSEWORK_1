@@ -30,6 +30,7 @@ _CHECKBOX_DEFS: tuple[CheckboxDef, ...] = (
     ("Фильтровать выбросы по площади", "filter_outliers", True),
     ("Не сохранять красные", "skip_blurry", True),
     ("Сохранять только сфокусированные", "save_only_focused", False),
+    ("Сохранять стадии обработки", "save_stages", True),
 )
 
 

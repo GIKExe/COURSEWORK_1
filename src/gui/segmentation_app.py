@@ -17,6 +17,7 @@ from core.params import (
     get_param_definitions, normalize_params, parse_mm_per_px_text, round_param_value,
 )
 from core.segmentation import process_image
+from core.stage_export import save_processing_stages
 from gui.common.widgets import (
     ToolTip,
     создать_верхнюю_панель,
@@ -47,6 +48,7 @@ TOOLTIPS: dict[str, str] = {
     "save_only_focused": "При сохранении сохранять только зелёные объекты.",
     "mm_per_px": "Размер одного пикселя в миллиметрах (мм/px).\nНапример, если 10 мм на фото = 400 px, то 10 / 400 = 0.025.\nМожно вводить с точкой или запятой.\nПусто — замеры считаются в пикселях.",
     "calibrate_ruler": "Найти линейку на текущем фото и автоматически вычислить мм/px.\nРезультат будет подставлен в поле масштаба.",
+    "save_stages": "Сохранять промежуточные стадии обработки.\nПри каждом запуске выбирается случайный квадрат с семенами 2×2\n(+20 px отступа) и сохраняются все этапы: серый, CLAHE, размытие,\nбинаризация, морфология, контуры, поиск желобка и финальные границы.\nПапка: out/stages/<имя изображения>/.",
 }
 
 
@@ -259,10 +261,29 @@ class SegmentationApp:
             stats = compute_size_stats(self.seed_items, params["mm_per_px"])
             self.stats_var.set(format_size_stats(stats))
             self.root.after_idle(self._update_canvas)
-            self.status_var.set(format_seed_status_message(count_seed_statuses(self.seed_items)))
+            status = format_seed_status_message(count_seed_statuses(self.seed_items))
+            if params.get("save_stages", True):
+                stage_info = self._save_stages(params, result)
+                if stage_info:
+                    status += f" Стадии: {stage_info['dir']}"
+            self.status_var.set(status)
         except Exception as exc:
             messagebox.showerror("Ошибка обработки", str(exc))
             self.status_var.set("Ошибка обработки.")
+
+    def _save_stages(self, params: dict[str, Any], result: dict[str, Any]) -> dict[str, Any] | None:
+        """Save intermediate processing stages for a random 2x2 seed block."""
+        try:
+            return save_processing_stages(
+                self.original_bgr,
+                params,
+                result,
+                self.out_dir,
+                make_source_name(self.image_path or ""),
+            )
+        except Exception as exc:  # never break the main processing because of debug output
+            print(f"[stages] Не удалось сохранить стадии обработки: {exc}")
+            return None
 
     def calibrate_ruler_from_image(self) -> None:
         if self.original_bgr is None:

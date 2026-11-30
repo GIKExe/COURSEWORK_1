@@ -10,6 +10,7 @@ from core.io_utils import imread_unicode
 from core.measurement import count_seed_statuses
 from core.params import get_default_params, normalize_params
 from core.segmentation import process_image
+from core.stage_export import save_processing_stages
 
 
 def collect_image_paths(args: list[str]) -> list[str]:
@@ -56,6 +57,13 @@ def batch_process_file(image_path: str, params: dict, out_dir: str) -> None:
 
     items = result["items"]
     print(f"    Найдено объектов: {len(items)}")
+    if p.get("save_stages", True):
+        try:
+            stage_info = save_processing_stages(img, p, result, out_dir, source_name)
+            if stage_info:
+                print(f"    Стадии обработки: {stage_info['dir']}")
+        except Exception as exc:
+            print(f"    [ПРЕДУПРЕЖДЕНИЕ] Не удалось сохранить стадии: {exc}")
     selected = select_items_for_export(items, save_only_focused=p["save_only_focused"], skip_blurry=False)
     if not selected:
         print("    Нет объектов для сохранения после фильтрации.")
