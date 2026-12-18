@@ -3,6 +3,7 @@
 .vscode
 
 example
+example_pz
 __pycache__
 *.pyc
 *out*
