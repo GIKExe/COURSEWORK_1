@@ -4,6 +4,7 @@
 
 example
 example_pz
+info/
 __pycache__
 *.pyc
 *out*
