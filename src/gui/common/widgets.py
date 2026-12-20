@@ -151,6 +151,55 @@ def создать_статус_строку(
     return label
 
 
+def задать_вопрос_да_нет(
+    parent: tk.Misc,
+    заголовок: str,
+    вопрос: str,
+    кнопка_да: str = "Да",
+    кнопка_нет: str = "Нет",
+) -> bool:
+    """Показать модальное уведомление с вопросом и кнопками «Да»/«Нет».
+
+    Возвращает True, если пользователь выбрал «Да», иначе False
+    (в том числе при закрытии окна крестиком или клавишей Esc).
+    """
+    ответ = {"да": False}
+    диалог = tk.Toplevel(parent)
+    диалог.title(заголовок)
+    диалог.transient(parent)
+    диалог.resizable(False, False)
+
+    def закрыть(да: bool) -> None:
+        ответ["да"] = да
+        диалог.destroy()
+
+    диалог.protocol("WM_DELETE_WINDOW", lambda: закрыть(False))
+    диалог.bind("<Return>", lambda _e: закрыть(True))
+    диалог.bind("<Escape>", lambda _e: закрыть(False))
+
+    рамка = ttk.Frame(диалог, padding=16)
+    рамка.pack(fill=tk.BOTH, expand=True)
+    ttk.Label(рамка, text=вопрос, justify="left").pack(anchor="w")
+    кнопки = ttk.Frame(рамка)
+    кнопки.pack(fill=tk.X, pady=(14, 0))
+    ttk.Button(кнопки, text=кнопка_нет, width=10, command=lambda: закрыть(False)).pack(side=tk.RIGHT)
+    ttk.Button(кнопки, text=кнопка_да, width=10, command=lambda: закрыть(True)).pack(
+        side=tk.RIGHT, padx=(0, 6)
+    )
+
+    диалог.update_idletasks()
+    try:
+        x = parent.winfo_rootx() + (parent.winfo_width() - диалог.winfo_width()) // 2
+        y = parent.winfo_rooty() + (parent.winfo_height() - диалог.winfo_height()) // 2
+        диалог.geometry(f"+{max(0, x)}+{max(0, y)}")
+    except Exception:  # noqa: BLE001
+        pass
+    диалог.grab_set()
+    диалог.focus_force()
+    parent.wait_window(диалог)
+    return ответ["да"]
+
+
 def выбрать_папку(начальный_каталог: str, заголовок: str) -> str | None:
     путь = filedialog.askdirectory(initialdir=начальный_каталог, title=заголовок)
     return путь or None

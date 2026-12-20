@@ -20,6 +20,7 @@ from core.segmentation import process_image
 from core.stage_export import save_processing_stages
 from gui.common.widgets import (
     ToolTip,
+    задать_вопрос_да_нет,
     создать_верхнюю_панель,
     создать_панель_масштаба,
     создать_панель_модулей,
@@ -47,7 +48,6 @@ TOOLTIPS: dict[str, str] = {
     "skip_blurry": "При сохранении пропускать красные объекты.\nПомогает от мусора, но может пропустить сильно размытые семена.",
     "save_only_focused": "При сохранении сохранять только зелёные объекты.",
     "mm_per_px": "Размер одного пикселя в миллиметрах (мм/px).\nНапример, если 10 мм на фото = 400 px, то 10 / 400 = 0.025.\nМожно вводить с точкой или запятой.\nПусто — замеры считаются в пикселях.",
-    "calibrate_ruler": "Найти линейку на текущем фото и автоматически вычислить мм/px.\nРезультат будет подставлен в поле масштаба.",
     "save_stages": "Сохранять промежуточные стадии обработки.\nПри каждом запуске выбирается случайный квадрат с семенами 2×2\n(+20 px отступа) и сохраняются все этапы: серый, CLAHE, размытие,\nбинаризация, морфология, контуры, поиск желобка и финальные границы.\nПапка: out/stages/<имя изображения>/.",
 }
 
@@ -112,17 +112,13 @@ class SegmentationApp:
         buttons = [
             ("Открыть фото", self.open_image),
             ("Обработать", self.process),
-            ("Калибровать линейку", self.calibrate_ruler_from_image),
             ("Исходное", lambda: self._set_view("original")),
             ("Результат", lambda: self._set_view("result")),
             ("Сохранить нарезку", self.save_crops),
             ("Сохранить результат", self.save_result_image),
         ]
         for text, cmd in buttons:
-            btn = ttk.Button(toolbar, text=text, command=cmd)
-            btn.pack(side=tk.LEFT, padx=2)
-            if text == "Калибровать линейку":
-                ToolTip(btn, TOOLTIPS.get("calibrate_ruler", ""))
+            ttk.Button(toolbar, text=text, command=cmd).pack(side=tk.LEFT, padx=2)
 
         ttk.Separator(toolbar, orient="vertical").pack(side=tk.LEFT, fill="y", padx=8)
 
@@ -245,6 +241,13 @@ class SegmentationApp:
         h, w = img.shape[:2]
         self.status_var.set(f"Загружено: {os.path.basename(path)}, {w}x{h}.")
         self.root.after_idle(self._update_canvas)
+        self.root.after_idle(self._ask_ruler_calibration)
+
+    def _ask_ruler_calibration(self) -> None:
+        if self.original_bgr is None:
+            return
+        if задать_вопрос_да_нет(self.root, "Калибровка", "Калибровать по линейке?"):
+            self.calibrate_ruler_from_image()
 
     def process(self) -> None:
         if self.original_bgr is None:

@@ -45,10 +45,9 @@ BATCH_BORDER = "#5A5A5A"              # рамка неизменённой яч
 BATCH_BORDER_MODIFIED = "#FF8C00"     # рамка ячейки с изменённым значением
 
 # Варианты выпадающего списка режимов просмотра.
-MODE_NORMAL = "Обычный режим"     # одиночный вид с разметкой
-MODE_WITH_GROOVE = "with groove"  # пакетный режим (сетка 8×4)
-MODE_WITHOUT_GROOVE = "without groove"  # пакетный режим (сетка 8×4)
-MODE_OPTIONS = (MODE_NORMAL, MODE_WITH_GROOVE, MODE_WITHOUT_GROOVE)
+MODE_NORMAL = "Обычный"   # одиночный вид с разметкой
+MODE_GROOVE = "Желобок"   # пакетный режим разметки has_groove (сетка 8×4)
+MODE_OPTIONS = (MODE_NORMAL, MODE_GROOVE)
 
 
 def format_number(value: float | None) -> str:
@@ -196,7 +195,7 @@ class InspectionApp:
         self.mode_var = tk.StringVar(value=MODE_NORMAL)
         self.mode_box = ttk.Combobox(
             top, textvariable=self.mode_var, values=list(MODE_OPTIONS),
-            state="readonly", width=17,
+            state="readonly", width=10,
         )
         self.mode_box.pack(side=tk.LEFT, padx=2)
         self.mode_box.bind("<<ComboboxSelected>>", self._on_mode_change)
@@ -548,7 +547,7 @@ class InspectionApp:
 
     def _on_mode_change(self, event: tk.Event | None = None) -> None:
         mode = self.mode_var.get()
-        if mode in (MODE_WITH_GROOVE, MODE_WITHOUT_GROOVE):
+        if mode == MODE_GROOVE:
             self._enter_batch_mode(mode)
         else:
             self._exit_batch_mode()
