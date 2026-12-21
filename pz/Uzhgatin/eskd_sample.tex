@@ -1,3 +1,4 @@
+\PassOptionsToPackage{english}{babel}
 \documentclass[utf8,russian]{eskdtext}
 \usepackage{paralist}
 \usepackage{caption}
@@ -59,6 +60,65 @@
   dc/.style={draw, diamond, aspect=3.4, inner sep=2pt, align=center, font=\small},
   ar/.style={-Stealth, thick, font=\footnotesize},
 }
+
+% ================= БИБЛИОГРАФИЯ =================
+\usepackage[style=gost-numeric,citestyle=numeric,backend=biber,bibencoding=utf8,language=auto,hyperref=auto,autolang=other,sorting=none,maxnames=4,minnames=3,movenames=false,isbn=false]{biblatex}
+\usepackage{csquotes}
+\addbibresource{biblio.bib}
+
+% Перенос language в langid и перевод даты обращения в формат ISO для biber
+\DeclareSourcemap{
+  \maps[datatype=bibtex]{
+    \map{
+      \step[fieldsource=language, fieldset=langid, origfieldval, final]
+      \step[fieldset=language, null]
+    }
+    \map[overwrite]{
+      \step[fieldsource=urldate, match=\regexp{([0-9]{2})\.([0-9]{2})\.([0-9]{4})}, replace={$3-$2-$1$4}, final]
+    }
+  }
+}
+
+\renewcommand*{\newblockpunct}{\addperiod\addnbspace\textemdash\space\bibsentence}
+\renewcommand*{\multicitedelim}{\addcomma\space}
+\renewcommand*{\mkgostheading}[1]{#1}
+
+\makeatletter
+\renewcommand*{\addcolondelim}{%
+  \begingroup%
+  \def\abx@colon{%
+    \ifdim\lastkern>\z@\unkern\fi%
+    \abx@puncthook{:}\space}%
+  \addcolon%
+  \endgroup}
+
+\renewcommand*{\addsemicolondelim}{%
+  \begingroup%
+  \def\abx@semicolon{%
+    \ifdim\lastkern>\z@\unkern\fi%
+    \abx@puncthook{;}\space}%
+  \addsemicolon%
+  \endgroup}
+\makeatother
+
+\DefineBibliographyStrings{english}{%
+  pages = {p\adddot},
+  urlseen = {accessed},
+  andothers = {\emph{et al.}}
+}
+
+\DefineBibliographyStrings{russian}{%
+  jourvol = {Т\adddot},
+  pages = {С\adddot},
+  urlseen = {дата обращения}
+}
+
+\DeclareFieldFormat{urldate}{%
+  \mkbibparens{\bibstring{urlseen}\addcolon\space{\thefield{urlday}\adddot
+    \thefield{urlmonth}\adddot
+    \thefield{urlyear}}}}
+
+\AtBeginBibliography{\small}
 
 \begin{document}
 \maketitle
@@ -434,20 +494,7 @@ JPEG-сжатие & качество 85--95, целое & всегда при з
 Для дальнейшего развития можно сделать наборы фотометрических преобразований настраиваемыми, исследовать допустимые углы поворота, расширить исходную выборку, а также обучить модель сегментации, классификации и регрессии на расширенном датасете и проверить её на независимой выборке.
 
 % ================= ЛИТЕРАТУРА =================
-\begin{thebibliography}{99}
-\setlength{\itemsep}{2pt}
-\setlength{\parsep}{0pt}
-\setlength{\topsep}{4pt}
-\small
-\bibitem{opencv} Bradski G. The OpenCV Library // Dr.~Dobb's Journal of Software Tools. --- 2000. --- Vol.~25, No.~11. --- P.~120--125.
-\bibitem{clahe} Zuiderveld K. Contrast Limited Adaptive Histogram Equalization // Graphics Gems IV / ed. P. S. Heckbert. --- San Diego: Academic Press, 1994. --- P.~474--485.
-\bibitem{otsu} Otsu N. A Threshold Selection Method from Gray-Level Histograms // IEEE Transactions on Systems, Man, and Cybernetics. --- 1979. --- Vol.~9, No.~1. --- P.~62--66. --- DOI: 10.1109/TSMC.1979.4310076.
-\bibitem{docopencv} OpenCV Documentation. --- URL: \url{https://docs.opencv.org/4.x/} (дата обращения: 18.12.2026).
-\bibitem{yasar} Yasar A. Analysis of selected deep features with CNN-SVM-based for bread wheat seed classification // European Food Research and Technology. --- 2024. --- Vol.~250, No.~6. --- P.~1551--1561. --- DOI: 10.1007/s00217-024-04488-x.
-\bibitem{imagej} ImageJ: Image Processing and Analysis in Java. --- URL: \url{https://imagej.net/} (дата обращения: 18.12.2026).
-\bibitem{marvin} MARiTECH GmbH. MARVIN Seed Analysis. --- URL: \url{https://www.maritech-gmbh.de/} (дата обращения: 18.12.2026).
-\bibitem{seedcount} SeedCount. --- URL: \url{https://www.seedcount.com.au/} (дата обращения: 18.12.2026).
-\end{thebibliography}
+\printbibliography[heading=bibintoc,title={Список литературы}]
 
 % ================= ПРИЛОЖЕНИЕ А =================
 \newpage
