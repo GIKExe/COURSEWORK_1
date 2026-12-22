@@ -61,6 +61,31 @@
   ar/.style={-Stealth, thick, font=\footnotesize},
 }
 
+% ================= ЛИСТИНГИ =================
+\usepackage{listings}
+\renewcommand{\lstlistingname}{Листинг}
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  language=Python,
+  numbers=left,
+  numberstyle=\tiny,
+  numbersep=6pt,
+  frame=single,
+  framexleftmargin=1.5em,
+  xleftmargin=2em,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  breakatwhitespace=false,
+  showstringspaces=false,
+  captionpos=t,
+  extendedchars=false,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  aboveskip=6pt,
+  belowskip=6pt,
+}
+
 % ================= БИБЛИОГРАФИЯ =================
 \usepackage[style=gost-numeric,citestyle=numeric,backend=biber,bibencoding=utf8,language=auto,hyperref=auto,autolang=other,sorting=none,maxnames=4,minnames=3,movenames=false,isbn=false]{biblatex}
 \usepackage{csquotes}
@@ -200,8 +225,8 @@ ImageJ \cite{imagej} --- бесплатная программа анализа 
 
 Программа доступна и удобна для измерений, но не создаёт автоматически JSON-контуры с нужными полями. Для этого требуются плагины или отдельный скрипт.
 
-\subsubsection{Коммерческие комплексы MARVIN и SeedCount}
-MARVIN (MARiTECH GmbH) \cite{marvin} и SeedCount \cite{seedcount} --- коммерческие комплексы для анализа семян. Обычно они включают оборудование для съёмки и программу, которая определяет показатели пробы.
+\subsubsection{Коммерческие комплексы MARViN и SeedCount}
+MARViN (MARViTECH GmbH) \cite{marvin} и SeedCount \cite{seedcount} --- коммерческие комплексы для анализа семян. Обычно они включают оборудование для съёмки и программу, которая определяет показатели пробы.
 
 Такие системы дают готовое решение для лаборатории, но их алгоритмы и форматы данных закрыты. Они полезны как пример полного лабораторного сценария, но для небольшой разработки избыточны по стоимости и составу.
 
@@ -220,7 +245,7 @@ MARVIN (MARiTECH GmbH) \cite{marvin} и SeedCount \cite{seedcount} --- комм�
 \label{tab:analogs}
 \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\centering\arraybackslash}p{1.85cm}|>{\centering\arraybackslash}p{2.15cm}|>{\centering\arraybackslash}p{1.95cm}|>{\centering\arraybackslash}p{1.5cm}|}
 \hline
-Критерий & ImageJ (Fiji) & MARVIN / SeedCount & Типовой скрипт Python & Разраб. ПО \\
+Критерий & ImageJ (Fiji) & MARViN / SeedCount & Типовой скрипт Python & Разраб. ПО \\
 \hline
 Графический интерфейс оператора & + & + & обычно $-$ & + \\
 \hline
@@ -507,8 +532,50 @@ MARVIN (MARiTECH GmbH) \cite{marvin} и SeedCount \cite{seedcount} --- комм�
 
 На рисунке~\ref{fig:stages} показаны основные преобразования: исходный фрагмент, градации серого, CLAHE, размытие, бинаризованная маска, контур, хорды и рамка. Модуль стадий записывает в \texttt{out/stages/<снимок>/} случайный блок $2\times2$ семян: 15 изображений (маски, контуры, этапы жёлобка), монтаж и \texttt{metadata.json}. Запись включена по умолчанию и увеличивает объём вывода.
 
+Фрагмент функции \texttt{make\_mask} с проверкой полярности маски и морфологической обработкой приведён в листинге~\ref{lst:mask}.
+
+\begin{lstlisting}[caption={Фрагмент функции make\_mask}, label={lst:mask}]
+k = ensure_odd(params["blur_kernel"], 1)
+blurred = cv2.GaussianBlur(gray, (k, k), 0)
+mask = otsu_binarize(blurred)
+white_count = int(np.count_nonzero(mask))
+if 0 < white_count < mask.size:
+    white_mask = mask > 0
+    if (float(np.mean(gray[white_mask])) < float(np.mean(gray[~white_mask]))
+            or white_count > mask.size * 0.6):
+        mask = cv2.bitwise_not(mask)
+elif white_count == mask.size:
+    mask = np.zeros_like(mask)
+close_k = max(1, int(params["close_kernel"]))
+open_k = max(1, int(params["open_kernel"]))
+if close_k > 1:
+    kern = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (close_k, close_k))
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kern)
+if open_k > 1:
+    kern = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (open_k, open_k))
+    mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kern)
+\end{lstlisting}
+
 \subsection{Реализация морфометрических измерений}
 Расчёты сосредоточены в \texttt{seed\_geometry.py}. Длинный контур прореживается до 480~точек, а для поиска кандидатов выпуклая оболочка ограничивается 300~точками. Найденная пара точек проверяется на пересечение с рёбрами; если крайняя хорда проходит снаружи, поиск уточняется среди 24~ближайших точек у каждого конца. Максимальная внутренняя хорда задаёт длину и направление продольной оси.
+
+Проверка того, что хорда не выходит за контур, показана в листинге~\ref{lst:chord}.
+
+\begin{lstlisting}[caption={Проверка внутренней хорды}, label={lst:chord}]
+if _segment_crossings(a, b, pts) > 0:
+    return False
+ax, ay = a
+bx, by = b
+poly = pts.astype(np.float32).reshape(-1, 1, 2)
+for f in (0.5, 0.3, 0.7):
+    mx, my = ax + (bx - ax) * f, ay + (by - ay) * f
+    try:
+        if float(cv2.pointPolygonTest(poly, (float(mx), float(my)), False)) < 0:
+            return False
+    except cv2.error:
+        break
+return True
+\end{lstlisting}
 
 Ширина ищется по 192~сечениям вдоль первой хорды: в каждом выбирается максимальный внутренний интервал перпендикулярной прямой. Затем направления уточняются второй парой хорд, а концы согласованных хорд усредняются. Ширина берётся как наибольшее из найденных сечений. Длина и ширина дополнительно уменьшаются на половину ширины краевой границы с каждого конца; если $w_e$ не оценена, коррекция не применяется. Классификатор формы и площадь используют исходный контур.
 
@@ -516,11 +583,68 @@ MARVIN (MARiTECH GmbH) \cite{marvin} и SeedCount \cite{seedcount} --- комм�
 
 Для жёлобка ось семени определяется по главным компонентам маски, после чего изображение поворачивается так, чтобы длинная ось стала горизонтальной. В каждом допустимом столбце сравниваются яркость центральной полосы и краёв; итоговая оценка --- 60-й перцентиль полученных контрастов, порог равен 11,0. Для расчёта нужно не менее восьми допустимых столбцов. Внутреннее значение \texttt{groove\_score} в CSV не записывается, сохраняется только \texttt{has\_groove}.
 
+Основная часть цикла оценки жёлобка приведена в листинге~\ref{lst:groove}.
+
+\begin{lstlisting}[caption={Расчёт оценки жёлобка (сокращённый фрагмент)}, label={lst:groove}]
+cols = np.where(mask_r.any(axis=0))[0]
+contrasts = []
+for xc in cols:
+    ys = np.where(mask_r[:, xc] > 0)[0]
+    center = 0.5 * (ys.min() + ys.max())
+    half = 0.5 * (ys.max() - ys.min())
+    u = (ys - center) / half
+    sel = np.abs(u) <= _GROOVE_ZONE
+    uu = u[sel]
+    prof = gray_r[ys[sel], xc].astype(np.float64)
+    order = np.argsort(uu)
+    uu, prof = uu[order], prof[order]
+    if len(prof) >= 5:
+        prof = np.convolve(np.pad(prof, (1, 1), mode="edge"),
+                           np.ones(3) / 3.0, mode="valid")
+    inner = np.abs(uu) <= _GROOVE_INNER
+    outer = np.abs(uu) >= _GROOVE_OUTER
+    i_min = int(np.argmin(np.where(inner, prof, np.inf)))
+    contrasts.append(float(prof[outer].mean()) - float(prof[i_min]))
+if len(contrasts) < 8:
+    return None
+score = float(np.percentile(np.asarray(contrasts, dtype=np.float64), 60))
+\end{lstlisting}
+
 \subsection{Реализация калибровки}
 Функция \texttt{calibrate\_ruler} возвращает масштаб в мм/пиксель, а \texttt{try\_calibrate\_ruler} при необходимости предлагает ручной ввод. На контрольных снимках первой пробы получены значения 0,068462; 0,066820 и 0,063253~мм/пиксель для \texttt{1\_1}, \texttt{1\_2} и \texttt{1\_3}.
 
 \subsection{Экспорт датасета и контроль целостности}
 Функция \texttt{export\_seed\_items} для каждого объекта сохраняет JPEG качества 95 и JSON, затем записывает строку таблицы. Базовые поля перечислены в таблице~\ref{tab:csv}. Миллиметровые поля \texttt{length\_mm} и \texttt{width\_mm} в CSV не сохраняются: они вычисляются для показа. При повторной обработке обновляется группа текущего снимка, а записи других снимков сохраняются.
+
+Сокращённый фрагмент цикла сохранения фрагментов, контуров и строк CSV приведён в листинге~\ref{lst:export}.
+
+\begin{lstlisting}[caption={Сохранение фрагментов и строк CSV (сокращённый фрагмент)}, label={lst:export}]
+for item, seed_index in assign_unique_seed_indices(items):
+    bbox = item.get("bbox")
+    x1, y1, x2, y2 = compute_crop_box(bbox, image_bgr.shape, pad)
+    crop = image_bgr[y1:y2, x1:x2]
+    file_index = f"{source_name}_{seed_index:03d}"
+    if not imwrite_unicode(os.path.join(out_dir, f"{file_index}.jpg"), crop,
+                           [int(cv2.IMWRITE_JPEG_QUALITY), 95]):
+        continue
+    save_contour_json(
+        path=os.path.join(out_dir, f"{file_index}_contour.json"),
+        file_index=file_index, seed_index=seed_index,
+        contour=item.get("contour"), crop_origin=(x1, y1),
+        crop_shape=crop.shape, bbox=bbox, padding=pad,
+        source_name=source_name,
+    )
+    color_hex = str(item.get("color_hex") or "")
+    if not color_hex and item.get("contour") is not None:
+        color_hex = compute_median_color_hex(image_bgr, item.get("contour"))
+    has_groove = item.get("groove")
+    if has_groove not in (0, 1) and item.get("contour") is not None:
+        has_groove = groove_presence(image_bgr, item.get("contour"))
+    saved_rows.append(build_seed_csv_row(
+        item, file_index, seed_index, mm_per_px,
+        color_hex=color_hex, has_groove=has_groove,
+    ))
+\end{lstlisting}
 
 \subsection{Пользовательские интерфейсы}
 Запуск выполняется файлом \texttt{src/main.py}. Без аргументов сразу открывается окно обработки; переключение на <<Инспектор>> выполняется из верхней панели. По умолчанию окна используют папку \texttt{out}, где лежат изображения, контуры и \texttt{seeds.csv}; каталог можно выбрать вручную. При переходе текущая позиция передаётся следующему окну. Настройка DPI обеспечивает нормальный масштаб на разных мониторах.

@@ -197,8 +197,8 @@ ImageJ \cite{imagej} --- бесплатная программа анализа 
 
 Программа удобна для отдельных преобразований, но не выполняет автоматически перенос JSON-контура, не ведёт единую таблицу с параметрами аугментации и разделением \texttt{train}/\texttt{val}. Для этого требуются плагины или отдельный скрипт.
 
-\subsubsection{Коммерческие комплексы MARVIN и SeedCount}
-MARVIN (MARiTECH GmbH) \cite{marvin} и SeedCount \cite{seedcount} --- коммерческие комплексы для анализа семян. Обычно они включают оборудование для съёмки и программу, которая определяет показатели пробы.
+\subsubsection{Коммерческие комплексы MARViN и SeedCount}
+MARViN (MARViTECH GmbH) \cite{marvin} и SeedCount \cite{seedcount} --- коммерческие комплексы для анализа семян. Обычно они включают оборудование для съёмки и программу, которая определяет показатели пробы.
 
 Такие системы дают готовое решение для лаборатории, но их алгоритмы и форматы данных закрыты. Они полезны как пример полного лабораторного сценария, однако не предоставляют открытого модуля аугментации с переносом контурной разметки и не подходят для расширения собственного датасета.
 
@@ -217,7 +217,7 @@ MARVIN (MARiTECH GmbH) \cite{marvin} и SeedCount \cite{seedcount} --- комм�
 \label{tab:analogs}
 \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\centering\arraybackslash}p{1.75cm}|>{\centering\arraybackslash}p{2.05cm}|>{\centering\arraybackslash}p{1.95cm}|>{\centering\arraybackslash}p{1.6cm}|}
 \hline
-Критерий & ImageJ (Fiji) & MARVIN / SeedCount & Типовой скрипт Python & Разраб. ПО \\
+Критерий & ImageJ (Fiji) & MARViN / SeedCount & Типовой скрипт Python & Разраб. ПО \\
 \hline
 Графический интерфейс оператора & + & + & обычно $-$ & + \\
 \hline
