@@ -49,6 +49,38 @@
 \usepackage{verbatim}
 \usepackage{tabularx}
 \usepackage[hidelinks]{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\definecolor{codegray}{gray}{0.45}
+\renewcommand{\lstlistingname}{Листинг}
+\lstdefinestyle{pythoncourse}{
+  language=Python,
+  basicstyle=\ttfamily\fontsize{8}{8.5}\selectfont,
+  keywordstyle=\bfseries,
+  stringstyle=\itshape,
+  commentstyle=\itshape,
+  numbers=left,
+  numberstyle=\tiny\color{codegray},
+  numbersep=5pt,
+  stepnumber=1,
+  xleftmargin=2em,
+  framexleftmargin=2em,
+  frame=single,
+  framerule=0.4pt,
+  breaklines=true,
+  breakatwhitespace=false,
+  breakindent=1.2em,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  tabsize=4,
+  showtabs=false,
+  showspaces=false,
+  aboveskip=6pt,
+  belowskip=6pt,
+  captionpos=b,
+}
+\lstset{style=pythoncourse}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta, positioning, shapes.geometric}
 \tikzset{
@@ -436,23 +468,221 @@ JPEG-сжатие & качество 85--95, целое & всегда при з
 Смежные модули сегментации и контроля исходного датасета входят в общий проект, но в настоящей записке подробно не рассматриваются.
 
 \subsection{Реализация геометрических преобразований}
-Функция \texttt{estimate\_background\_stats} оценивает фон вне маски семени: контур расширяется на величину порядка меньшей стороны фрагмента, после чего по свободным пикселям вычисляются медианный цвет и стандартное отклонение яркости. Если свободных пикселей недостаточно, используется узкая рамка по краям фрагмента.
+Функция \texttt{estimate\_background\_stats} (листинг~\ref{lst:background}) оценивает фон вне маски семени: контур расширяется на величину порядка меньшей стороны фрагмента, после чего по свободным пикселям вычисляются медианный цвет и стандартное отклонение яркости. Если свободных пикселей недостаточно, используется узкая рамка по краям фрагмента.
 
-Функция \texttt{rotate\_any\_angle} получает изображение, точки контура, угол, признак отражения, параметры фона и генератор случайных чисел. Для изображения и точек строится одна аффинная матрица: сначала при необходимости выполняется отражение по горизонтали, затем поворот на заданный угол. Холст расширяется до размеров, вмещающих повёрнутый прямоугольник. Свободные области заполняются синтезированным фоном: медианным цветом с добавлением гауссова шума с оценённым стандартным отклонением. Точки контура переводятся в координаты нового холста, при отражении горизонтальная координата отсчитывается от правого края, после чего значения округляются.
+Функция \texttt{rotate\_any\_angle} (листинг~\ref{lst:rotate}) получает изображение, точки контура, угол, признак отражения, параметры фона и генератор случайных чисел. Для изображения и точек строится одна аффинная матрица: поворот на заданный угол выполняется относительно центра, а затем при необходимости вся композиция отражается по горизонтали. Холст расширяется до размеров, вмещающих повёрнутый прямоугольник. Свободные области заполняются синтезированным фоном: медианным цветом с добавлением гауссова шума с оценённым стандартным отклонением. Точки контура переводятся в координаты нового холста, при отражении горизонтальная координата отсчитывается от правого края, после чего значения округляются.
 
 Угол продольной оси копии пересчитывается по той же матрице преобразования. Благодаря этому наклон семени на изображении и в JSON-контуре остаётся согласованным. Например, для фрагмента \texttt{1\_2\_001\_aug01} размер холста изменился со 113$\times$167 до 125$\times$175~пикселей, а угол поворота и признак отражения записаны в JSON.
 
 \subsection{Реализация фотометрических преобразований}
-Функция \texttt{photometric} применяет к фрагменту последовательность случайных преобразований с параметрами из таблицы~\ref{tab:photometric}. Сначала выполняются яркостные и цветовые операции: масштабирование яркости и контраста, множители каналов для баланса белого, гамма-коррекция, сдвиг тона и насыщенности, плавный градиент освещения. Затем при соответствующих условиях добавляются гауссов шум яркости, зависящий от яркости шум сенсора, один из видов размытия и одно из выравниваний контраста (CLAHE в канале $L$ или эквализация гистограммы). Завершается обработка сохранением JPEG с качеством 85--95.
+Функция \texttt{photometric} (листинг~\ref{lst:photometric}) применяет к фрагменту последовательность случайных преобразований с параметрами из таблицы~\ref{tab:photometric}. Сначала выполняются яркостные и цветовые операции: масштабирование яркости и контраста, множители каналов для баланса белого, гамма-коррекция, сдвиг тона и насыщенности, плавный градиент освещения. Затем при соответствующих условиях добавляются гауссов шум яркости, зависящий от яркости шум сенсора, один из видов размытия и одно из выравниваний контраста (CLAHE в канале $L$ или эквализация гистограммы). Завершается обработка сохранением JPEG с качеством 85--95.
 
 Все параметры берутся из генератора случайных чисел, инициализированного фиксированным значением. Поэтому при одинаковых входных данных и порядке строк получаются одинаковые копии. Диапазоны подобраны умеренными, чтобы сохранять узнаваемость семени и не искажать условные классы формы.
 
 \subsection{Ведение метаданных и разделение выборки}
-Конвейер \texttt{src/pipeline.py} читает \texttt{seeds.csv}, отбирает исходные строки без признака аугментации и без суффикса \texttt{\_augNN}, проверяет наличие JPEG и JSON и для каждого оригинала формирует 11~копий. Для копии сохраняется JPEG с именем \texttt{<file\_index>\_augNN.jpg} и JSON с полями контура, именем исходного файла, ссылкой \texttt{aug\_of} и объектом \texttt{aug}, содержащим угол поворота, признак отражения и качество JPEG. Координаты контура записываются для нового холста.
+Конвейер \texttt{src/pipeline.py} читает \texttt{seeds.csv}, отбирает исходные строки без признака аугментации и без суффикса \texttt{\_augNN}, проверяет наличие JPEG и JSON и для каждого оригинала формирует 11~копий. Основной цикл создания копий выполняет функция \texttt{augment\_seed} (листинг~\ref{lst:augment}). Для копии сохраняется JPEG с именем \texttt{<file\_index>\_augNN.jpg} и JSON с полями контура, именем исходного файла, ссылкой \texttt{aug\_of} и объектом \texttt{aug}, содержащим угол поворота, признак отражения и качество JPEG. Координаты контура записываются для нового холста.
 
 В строке таблицы у копии заполняются \texttt{source}, \texttt{split}, \texttt{is\_aug=1} и \texttt{aug\_of}. Поля \texttt{angle\_deg} и \texttt{color\_hex} пересчитываются по новой картинке, остальные признаки, включая \texttt{length\_px}, \texttt{width\_px}, \texttt{area\_px} и \texttt{status}, копируются из строки оригинала и описывают исходный фрагмент.
 
 Разделение на \texttt{train} и \texttt{val} выполняет функция \texttt{assign\_train\_val\_split} с долей валидации 20\,\%. В рабочем каталоге доля \texttt{val} среди копий составила 715 из 3575. При повторном запуске таблица собирается заново из оригиналов, поэтому старые копии не накапливаются.
+
+\subsection{Фрагменты реализации основных функций}
+В подразделе приведены фрагменты кода основных операций модуля: оценки фона, геометрического переноса, фотометрической обработки и создания копий. Листинги взяты из файлов \texttt{src/augmentation/geometric.py}, \texttt{photometric.py} и \texttt{src/pipeline.py}. Импорты, проверки входных данных, чтение файлов и вызовы журналирования опущены. Нумерация строк в каждом листинге начинается заново.
+
+Функция \texttt{estimate\_background\_stats} (листинг~\ref{lst:background}) определяет цвет и разброс фона отдельно от семени. По точкам контура строится маска, которая заполняется целиком и расширяется эллиптическим элементом. Такое расширение исключает пиксели семени и переходной зоны. Если вне маски осталось не менее 50~пикселей, по ним вычисляются медиана и стандартное отклонение яркости каждого цветового канала. При недостатке свободных пикселей используется рамка шириной 2~пикселя по краям фрагмента. Если и она слишком мала, задаются фиксированные исходные значения. Через \texttt{np.maximum} стандартное отклонение ограничивается снизу уровнем 3,5, чтобы синтезированный фон не оказался полностью однотонным. Возвращённые величины используются при вызове \texttt{rng.normal} для заполнения холста.
+
+\begin{lstlisting}[float=htbp, caption={Функция оценки цвета и разброса фона}, label={lst:background}]
+def estimate_background_stats(img: np.ndarray, pts: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Estimate median background colour and noise std, excluding the seed area."""
+    h, w = img.shape[:2]
+    mask = np.zeros((h, w), dtype=np.uint8)
+    cv2.drawContours(mask, [np.round(pts).astype(np.int32)], -1, 255, thickness=cv2.FILLED)
+    d_k = max(3, min(w, h) // 12)
+    if d_k % 2 == 0:
+        d_k += 1
+    dilated = cv2.dilate(mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (d_k, d_k)))
+    bg_pixels = img[dilated == 0]
+    if len(bg_pixels) >= 50:
+        bg_median = np.median(bg_pixels, axis=0).astype(np.float32)
+        bg_std = np.std(bg_pixels, axis=0).astype(np.float32)
+    else:
+        border_mask = np.ones((h, w), dtype=bool)
+        border_mask[2:-2, 2:-2] = False
+        border_pixels = img[border_mask]
+        if len(border_pixels) >= 10:
+            bg_median = np.median(border_pixels, axis=0).astype(np.float32)
+            bg_std = np.std(border_pixels, axis=0).astype(np.float32)
+        else:
+            bg_median = np.array([33.0, 34.0, 32.0], dtype=np.float32)
+            bg_std = np.array([8.0, 8.0, 8.0], dtype=np.float32)
+    bg_std = np.maximum(bg_std, 3.5)
+    return bg_median, bg_std
+\end{lstlisting}
+
+Функция \texttt{rotate\_any\_angle} (листинг~\ref{lst:rotate}) строит матрицу поворота относительно центра исходного фрагмента. Её поступательное смещение исправляется так, чтобы центр перенесённого изображения совпал с центром увеличенного холста. Размеры холста вычисляются через проекцию сторон прямоугольника на горизонтальную и вертикальную оси. Точки контура дополняются единичным столбцом и умножаются на ту же матрицу, что позволяет перенести их при любом угле без отдельного преобразования контура.
+
+Для фона сначала генерируется шумовой массив по оценённым медиане и разбросу, а затем он ограничивается диапазоном 0--255. Из единичной маски исходного фрагмента той же матрицей получают \texttt{warped\_mask}. Её значения служат весами \texttt{alpha} при попиксельном смешивании повёрнутого изображения с синтетическим фоном. После композиции отражение выполняется просто перестановкой столбцов, а горизонтальная координата контура пересчитывается как $(w'-1)-x$. Матрица \texttt{A} при этом получает дополнительный множитель, поэтому функция \texttt{transform\_angle} может вычислить угол продольной оси по уже преобразованному направлению.
+
+\begin{lstlisting}[float=htbp, caption={Функции поворота, отражения и пересчёта угла}, label={lst:rotate}]
+def rotate_any_angle(
+    img: np.ndarray,
+    pts: np.ndarray,
+    angle_deg: float,
+    flip: bool,
+    bg_median: np.ndarray,
+    bg_std: np.ndarray,
+    rng: np.random.Generator,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Rotate image + contour by arbitrary angle, fill voids with synthetic background."""
+    h, w = img.shape[:2]
+    cx, cy = w / 2.0, h / 2.0
+    M = cv2.getRotationMatrix2D((cx, cy), angle_deg, 1.0)
+    rad = math.radians(angle_deg)
+    cos_a, sin_a = abs(math.cos(rad)), abs(math.sin(rad))
+    new_w, new_h = int(math.ceil(h * sin_a + w * cos_a)), int(math.ceil(h * cos_a + w * sin_a))
+    M[0, 2] += (new_w / 2.0) - cx
+    M[1, 2] += (new_h / 2.0) - cy
+
+    pts_hom = np.hstack([pts, np.ones((len(pts), 1), dtype=np.float32)])
+    p_rot = (M @ pts_hom.T).T.astype(np.float32)
+
+    bg_noise = rng.normal(bg_median, bg_std, (new_h, new_w, 3))
+    bg_canvas = np.clip(bg_noise, 0, 255).astype(np.float32)
+
+    src_mask = np.ones((h, w), dtype=np.float32)
+    warped_mask = cv2.warpAffine(src_mask, M, (new_w, new_h), flags=cv2.INTER_LINEAR,
+                                 borderMode=cv2.BORDER_CONSTANT, borderValue=0.0)
+    warped_img = cv2.warpAffine(img, M, (new_w, new_h), flags=cv2.INTER_LINEAR,
+                                borderMode=cv2.BORDER_REFLECT).astype(np.float32)
+    alpha = np.clip(warped_mask[:, :, None], 0.0, 1.0)
+    out = np.clip(warped_img * alpha + bg_canvas * (1.0 - alpha), 0, 255).astype(np.uint8)
+
+    A = M[:2, :2].copy()
+    if flip:
+        out = out[:, ::-1]
+        p_rot[:, 0] = (new_w - 1) - p_rot[:, 0]
+        A = np.diag([-1.0, 1.0]) @ A
+    return np.ascontiguousarray(out), p_rot, A
+
+
+def transform_angle(angle_deg: float, A: np.ndarray) -> float:
+    """Compute seed long-axis angle after linear transform A (result in 0..180)."""
+    a = math.radians(angle_deg)
+    d = A @ np.array([math.cos(a), math.sin(a)])
+    return math.degrees(math.atan2(d[1], d[0])) % 180.0
+\end{lstlisting}
+
+Функция \texttt{photometric} (листинг~\ref{lst:photometric}) принимает изображение и генератор случайных чисел. Сначала яркость и цвет переводятся в вещественный формат: применяются множители баланса белого, общий множитель яркости и контраста и аддитивная поправка яркости, затем степенная гамма-коррекция. Вспомогательная функция \texttt{\_apply\_hue\_sat} меняет тон и насыщенность в пространстве HSV. После неё добавляется плавный градиент освещения, который зависит от координат пикселя. Все используемые для этих операций диапазоны сведены в таблицу~\ref{tab:photometric}.
+
+Гауссов шум добавляется, если случайный параметр $\sigma$ превышает 0,1. Шум сенсора включается с вероятностью 0,3; его амплитуда пропорциональна корню из яркости пикселя. После обратного перевода в восемь бит выбирается один из трёх видов размытия: условия в цепочке \texttt{if--elif} проверяют один общий случайный бросок \texttt{blur\_roll}, поэтому размытия не суммируются. Похожим образом значение переменной \texttt{hist\_roll} выбирает CLAHE, эквализацию или пропускает оба метода. Сжатие JPEG с потерями выполняется уже в функции, сохраняющей файл.
+
+\begin{lstlisting}[float=htbp, caption={Функция фотометрических преобразований}, label={lst:photometric}]
+def photometric(img: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+    """Apply a random combination of photometric transforms."""
+    x = img.astype(np.float32)
+    h, w = x.shape[:2]
+
+    gain = 1.0 + rng.uniform(-WB_RANGE, WB_RANGE, 3).astype(np.float32)
+    x = x * rng.uniform(*ALPHA_RANGE) * gain + rng.uniform(*BETA_RANGE)
+
+    g = rng.uniform(*GAMMA_RANGE)
+    x = 255.0 * (np.clip(x, 0, 255) / 255.0) ** g
+
+    x = _apply_hue_sat(np.clip(x, 0, 255).astype(np.uint8), rng).astype(np.float32)
+
+    angle = rng.uniform(0, 2 * math.pi)
+    strength = rng.uniform(0, GRADIENT_MAX)
+    xs = np.linspace(-1, 1, w, dtype=np.float32)[None, :]
+    ys = np.linspace(-1, 1, h, dtype=np.float32)[:, None]
+    x = x * (1.0 + strength * (xs * math.cos(angle) + ys * math.sin(angle)))[:, :, None]
+
+    sigma = rng.uniform(0, GAUSS_NOISE_MAX)
+    if sigma > 0.1:
+        x = x + rng.normal(0, sigma, x.shape).astype(np.float32)
+    if rng.random() < ISO_NOISE_PROB:
+        iso_scale = rng.uniform(*ISO_NOISE_SCALE)
+        x_pos = np.clip(x, 0.1, 255)
+        x = x + rng.normal(0, 1, x.shape).astype(np.float32) * iso_scale * np.sqrt(x_pos)
+
+    result = np.clip(x, 0, 255).astype(np.uint8)
+
+    blur_roll = rng.random()
+    if blur_roll < BLUR_PROB:
+        ksize = int(rng.integers(BLUR_KSIZE_RANGE[0], BLUR_KSIZE_RANGE[1] + 1))
+        if ksize % 2 == 0:
+            ksize += 1
+        result = cv2.GaussianBlur(result, (ksize, ksize), 0)
+    elif blur_roll < BLUR_PROB + DEFOCUS_PROB:
+        radius = int(rng.integers(DEFOCUS_RADIUS_RANGE[0], DEFOCUS_RADIUS_RANGE[1] + 1))
+        result = cv2.filter2D(result, -1, _make_disk_kernel(radius))
+    elif blur_roll < BLUR_PROB + DEFOCUS_PROB + MOTION_BLUR_PROB:
+        ksize = int(rng.integers(MOTION_BLUR_KSIZE[0], MOTION_BLUR_KSIZE[1] + 1))
+        if ksize % 2 == 0:
+            ksize += 1
+        result = cv2.filter2D(result, -1, _make_motion_kernel(ksize, rng.uniform(*MOTION_BLUR_ANGLE_RANGE)))
+
+    hist_roll = rng.random()
+    if hist_roll < CLAHE_PROB:
+        result = _apply_clahe(result, rng)
+    elif hist_roll < CLAHE_PROB + HISTEQ_PROB:
+        result = _apply_histeq(result)
+    return result
+\end{lstlisting}
+
+Функция \texttt{augment\_seed} (листинг~\ref{lst:augment}) организует получение копий одного исходного фрагмента. Угол из строки таблицы читается с заменой запятой на десятичную точку. Фон оценивается один раз до цикла, а затем используется всеми копиями. Номер копии $k$ задаёт базовый угол из равномерной сетки по секторам. К нему добавляется равномерно распределённое отклонение в пределах $\pm0{,}45$ сектора; отражение выбирается случайным булевым значением из того же генератора.
+
+Сначала \texttt{rotate\_any\_angle} возвращает новое изображение, точки и матрицу, после чего \texttt{photometric} изменяет яркость и цвет уже повёрнутого фрагмента. Имя файла получает суффикс \texttt{\_augNN}, а качество JPEG выбирается отдельно для каждой копии. Если запись изображения не удалась, строка пропускается. В JSON вместе с округлёнными координатами контура сохраняются размеры нового холста, имя родителя и объект \texttt{aug} с углом, признаком отражения и качеством сжатия. Для копии строки таблицы заново вычисляются угол и цвет; имя записи, ссылки на источник и родителя также меняются. Значение \texttt{split} в этом фрагменте равно \texttt{train}; окончательно части \texttt{train} и \texttt{val} назначает функция \texttt{assign\_train\_val\_split} после обхода всех записей.
+
+\begin{lstlisting}[float=htbp, caption={Функция создания аугментированных копий}, label={lst:augment}]
+def augment_seed(
+    img: np.ndarray, pts: np.ndarray, meta: dict[str, Any], row: dict[str, str],
+    fi: str, src_name: str, dst: str, n_aug: int,
+    rng_np: np.random.Generator, rng_std: random.Random,
+) -> list[dict[str, str]]:
+    pad = int(meta.get("padding", PAD_DEFAULT))
+    angle_text = row.get("angle_deg", "").replace(",", ".").strip()
+    try:
+        angle_old = float(angle_text)
+    except ValueError:
+        angle_old = None
+    bg_median, bg_std = estimate_background_stats(img, pts)
+    aug_rows: list[dict[str, str]] = []
+    sector = 360.0 / max(1, n_aug)
+
+    for k in range(1, n_aug + 1):
+        base_angle = (k - 1) * sector
+        jitter = rng_std.uniform(-sector * 0.45, sector * 0.45)
+        angle_rot = (base_angle + jitter) % 360.0
+        flip = bool(rng_std.choice([False, True]))
+        im2, pts2, A = rotate_any_angle(img, pts, angle_rot, flip, bg_median, bg_std, rng_np)
+        im2 = photometric(im2, rng_np)
+        new_fi = f"{fi}_{AUG_FMT.format(k=k)}"
+        q = rng_std.randint(*JPEG_QUALITY)
+        if not imwrite_unicode(os.path.join(dst, new_fi + IMG_EXT), im2, [int(cv2.IMWRITE_JPEG_QUALITY), q]):
+            continue
+        h2, w2 = im2.shape[:2]
+        payload = {
+            "file_index": new_fi, "index": meta.get("index", row.get("index", "")),
+            "points_space": "crop", "image_width": int(w2), "image_height": int(h2),
+            "padding": pad, "source_name": src_name, "aug_of": fi,
+            "aug": {"rot_angle_deg": round(float(angle_rot), 2), "flip_h": bool(flip), "jpeg_q": int(q)},
+            "points": np.round(pts2).astype(int).tolist(),
+        }
+        with open(os.path.join(dst, new_fi + CONTOUR_SUFFIX), "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False)
+        r = dict(row)
+        r.pop("length_mm", None)
+        r.pop("width_mm", None)
+        r["file_index"] = new_fi
+        if angle_old is not None:
+            r["angle_deg"] = f"{transform_angle(angle_old, A):.3f}"
+        r["color_hex"] = compute_median_color_hex(im2, pts2)
+        r.update({"source": src_name, "split": "train", "is_aug": 1, "aug_of": fi})
+        aug_rows.append(r)
+    return aug_rows
+\end{lstlisting}
+
+Геометрические и фотометрические преобразования используют общий генератор \texttt{rng\_np}, а угол, отражение и качество JPEG выбираются генератором \texttt{rng\_std}. Сохранённые в JSON параметры и строка таблицы относятся к тому же преобразованию, что и изображение с контуром. Поэтому при одинаковых исходных данных копии повторяются. Исходные изображения и контуры не изменяются: записываются только новые копии и результирующая таблица.
 
 \subsection{Окно контроля аугментаций}
 Окно контроля аугментаций читает каталог с \texttt{seeds.csv}, изображениями и контурами и позволяет листать записи. Фильтры: все, только аугментации, только оригиналы, \texttt{train} и \texttt{val}; работает поиск по имени записи или родителя. Кнопки <<Семья>> и <<К оригиналу>> помогают перейти к исходному семени.
@@ -473,7 +703,8 @@ JPEG-сжатие & качество 85--95, целое & всегда при з
 \item сделать выбор групп фотометрических преобразований и их вероятностей настраиваемым из интерфейса;
 \item исследовать, на каких углах поворота и при каких уровнях шума модель ещё устойчиво определяет форму и признаки семени;
 \item расширить исходный датасет и проверить влияние аугментации на качество обучения;
-\item обучить модель сегментации и регрессии на расширенном датасете и проверить её на независимой выборке.
+\item обучить модель сегментации и регрессии на расширенном датасете и проверить её на независимой выборке;
+\item синтезировать сцены из нескольких семян, в том числе соприкасающихся и частично перекрывающихся, с отдельной маской и отдельным контуром каждого объекта.
 \end{itemize}
 Полученный модуль может служить основой для такого исследования.
 
